@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2, uniform, output, mrt, normalWorld } from 'three/tsl'
+import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
@@ -111,6 +111,10 @@ rendererGui.add(renderer, 'toneMappingExposure', 0, 10, 0.01).name('Tone Mapping
         new THREE.PlaneGeometry(10, 10),
         new THREE.MeshStandardNodeMaterial({ map: texture, transparent: true })
     )
+    mesh.material.mrtNode = mrt({
+        output: output,
+        normal: vec4(1)
+    })
     mesh.material.opacityNode = uv().sub(0.5).length().smoothstep(0.5, 0.2)
     mesh.rotation.x = - Math.PI * 0.5
     mesh.receiveShadow = true
@@ -138,6 +142,10 @@ scene.add(model.scene)
  * Sky
  */
 const sky = new SkyMesh()
+sky.material.mrtNode = mrt({
+    output: output,
+    normal: vec4(1)
+})
 sky.scale.setScalar(1000)
 scene.add(sky)
 const effectController = {
