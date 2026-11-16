@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { uv, pass, vec2, uniform } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
+import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
 
 /**
  * Base
@@ -206,15 +207,24 @@ lightsGui.add(directionalLight, 'intensity', 0, 5, 0.01).name('directionalIntens
 lightsGui.addColor(ambientLight, 'color').name('ambientColor')
 lightsGui.add(ambientLight, 'intensity', 0, 5, 0.01).name('ambientIntensity')
 
+const postProcessingGui = renderer.inspector.createParameters('Post Processing')
+
 // Post Processing
 const renderPipeline = new THREE.RenderPipeline(renderer)
-const scenePass = pass(scene, camera)
-renderPipeline.outputNode = scenePass
+/*const scenePass = pass(scene, camera)
+renderPipeline.outputNode = scenePass*/
+
+// Pixelation Pass
+const pixelPass = pixelationPass(scene, camera)
+pixelPass.pixelSize = 15
+renderPipeline.outputNode = pixelPass
+const pixelUi = postProcessingGui.addFolder('Pixelation')
+pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 
 // Bloom Pass
 const bloomPass = bloom(renderPipeline.outputNode)
+bloomPass.threshold.value = 0.25
 renderPipeline.outputNode = renderPipeline.outputNode.add(bloomPass)
-const postProcessingGui = renderer.inspector.createParameters('Post Processing')
 const bloomUi = postProcessingGui.addFolder('Bloom')
 bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
 bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
