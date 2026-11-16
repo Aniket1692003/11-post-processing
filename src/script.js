@@ -3,9 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2 } from 'three/tsl'
+import { uv, pass, vec2, uniform } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { chromaticAberration } from 'three/examples/jsm/tsl/display/ChromaticAberrationNode.js'
+import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 
 /**
  * Base
@@ -219,9 +219,12 @@ const bloomUi = postProcessingGui.addFolder('Bloom')
 bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
 bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
 
-// Chromatic Abberation Pass
-const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, 2, vec2(0.5), 1)
-renderPipeline.outputNode = renderPipeline.outputNode.add(chromaticAbberationPass)
+// Chromatic Aberration Pass
+const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, uniform(2), vec2(0.5), uniform(1))
+renderPipeline.outputNode = chromaticAbberationPass
+const chromUi = postProcessingGui.addFolder('Chromatic Aberration')
+chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
+chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
 
 
 /**
