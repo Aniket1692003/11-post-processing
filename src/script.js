@@ -70,6 +70,33 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 renderer.setClearColor(0x111111)
 renderer.inspector = new Inspector()
 
+// Tone Mapping
+
+const toneMappingList = {
+    None: THREE.NoToneMapping,
+    Linear: THREE.LinearToneMapping,
+    Reinhard: THREE.ReinhardToneMapping,
+    Cineon: THREE.CineonToneMapping,
+    ACESFilmic: THREE.ACESFilmicToneMapping,
+    AgX: THREE.AgXToneMapping,
+    Neutral: THREE.NeutralToneMapping
+}
+
+const toneMapping = {
+    value: 'Cineon'
+}
+
+renderer.toneMapping = toneMappingList[toneMapping.value]
+renderer.toneMappingExposure = 3
+
+const rendererGui = renderer.inspector.createParameters('Renderer Parameters')
+rendererGui
+    .add(toneMapping, 'value', Object.keys(toneMappingList))
+    .name('Tone Mapping')
+    .onChange(value => renderer.toneMapping = toneMappingList[value])
+
+rendererGui.add(renderer, 'toneMappingExposure', 0, 10, 0.01).name('Tone Mapping Exposure')
+
 /**
  * Floor
  */
