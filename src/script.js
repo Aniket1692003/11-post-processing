@@ -7,6 +7,7 @@ import { uv, pass, vec2, uniform } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
+import { sobel } from 'three/examples/jsm/tsl/display/SobelOperatorNode.js'
 
 /**
  * Base
@@ -235,6 +236,10 @@ renderPipeline.outputNode = chromaticAbberationPass
 const chromUi = postProcessingGui.addFolder('Chromatic Aberration')
 chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
 chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
+
+// Sobel Pass
+const sobelPass = sobel(renderPipeline.outputNode)
+renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
 
 
 /**
