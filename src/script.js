@@ -3,8 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass } from 'three/tsl'
+import { uv, pass, vec2 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
+import { chromaticAberration } from 'three/examples/jsm/tsl/display/ChromaticAberrationNode.js'
 
 /**
  * Base
@@ -206,7 +207,7 @@ lightsGui.addColor(ambientLight, 'color').name('ambientColor')
 lightsGui.add(ambientLight, 'intensity', 0, 5, 0.01).name('ambientIntensity')
 
 // Post Processing
-const renderPipeline = new THßREE.RenderPipeline(renderer)
+const renderPipeline = new THREE.RenderPipeline(renderer)
 const scenePass = pass(scene, camera)
 renderPipeline.outputNode = scenePass
 
@@ -217,6 +218,10 @@ const postProcessingGui = renderer.inspector.createParameters('Post Processing')
 const bloomUi = postProcessingGui.addFolder('Bloom')
 bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
 bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
+
+// Chromatic Abberation Pass
+const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, 2, vec2(0.5), 1)
+renderPipeline.outputNode = renderPipeline.outputNode.add(chromaticAbberationPass)
 
 
 /**
