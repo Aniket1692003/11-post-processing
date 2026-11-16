@@ -4,6 +4,7 @@ import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { uv, pass } from 'three/tsl'
+import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 
 /**
  * Base
@@ -205,9 +206,18 @@ lightsGui.addColor(ambientLight, 'color').name('ambientColor')
 lightsGui.add(ambientLight, 'intensity', 0, 5, 0.01).name('ambientIntensity')
 
 // Post Processing
-const renderPipeline = new THREE.RenderPipeline(renderer)
+const renderPipeline = new THßREE.RenderPipeline(renderer)
 const scenePass = pass(scene, camera)
 renderPipeline.outputNode = scenePass
+
+// Bloom Pass
+const bloomPass = bloom(renderPipeline.outputNode)
+renderPipeline.outputNode = renderPipeline.outputNode.add(bloomPass)
+const postProcessingGui = renderer.inspector.createParameters('Post Processing')
+const bloomUi = postProcessingGui.addFolder('Bloom')
+bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
+bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
+
 
 /**
  * Animate
