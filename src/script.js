@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2, uniform } from 'three/tsl'
+import { uv, pass, vec2, uniform, output, mrt, normalWorld } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
@@ -218,7 +218,13 @@ renderPipeline.outputNode = scenePass*/
 // Pixelation Pass
 const pixelPass = pixelationPass(scene, camera)
 pixelPass.pixelSize = 1
-renderPipeline.outputNode = pixelPass
+pixelPass.setMRT(mrt({
+    output: output,
+    normal: normalWorld
+}))
+
+renderPipeline.outputNode = pixelPass.getTextureNode('output')
+
 const pixelUi = postProcessingGui.addFolder('Pixelation')
 pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 
@@ -238,7 +244,7 @@ chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale'
 chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
 
 // Sobel Pass
-const sobelPass = sobel(renderPipeline.outputNode)
+const sobelPass = sobel(pixelPass.getTextureNode('normal')).remapClamp(0.2, 1, 0, 1)
 renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
 
 
