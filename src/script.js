@@ -216,7 +216,7 @@ renderPipeline.outputNode = scenePass*/
 
 // Pixelation Pass
 const pixelPass = pixelationPass(scene, camera)
-pixelPass.pixelSize = 15
+pixelPass.pixelSize = 1
 renderPipeline.outputNode = pixelPass
 const pixelUi = postProcessingGui.addFolder('Pixelation')
 pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
