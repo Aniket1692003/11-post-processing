@@ -91,6 +91,9 @@ const toneMapping = {
     value: 'Cineon'
 }
 
+renderer.toneMapping = toneMappingList[toneMapping.value]
+renderer.toneMappingExposure = 3
+
 const rendererGui = renderer.inspector.createParameters('Renderer Parameters')
 rendererGui
     .add(toneMapping, 'value', Object.keys(toneMappingList))
@@ -267,8 +270,6 @@ renderPipeline.outputNode = texture(drunkTexture, uv()).mul(color('aquamarine'))
 const fxaaPass = fxaa(renderPipeline.outputNode)
 renderPipeline.outputNode = fxaaPass
 
-renderer.toneMapping = toneMappingList[toneMapping.value]
-renderer.toneMappingExposure = 3
 
 
 /**
