@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4 } from 'three/tsl'
+import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4, color, convertToTexture, texture } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
@@ -235,31 +235,29 @@ renderPipeline.outputNode = pixelPass.getTextureNode('output')
 const pixelUi = postProcessingGui.addFolder('Pixelation')
 pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 
-// Bloom Pass
-const bloomPass = bloom(renderPipeline.outputNode)
-bloomPass.threshold.value = 0.25
-renderPipeline.outputNode = renderPipeline.outputNode.add(bloomPass)
-const bloomUi = postProcessingGui.addFolder('Bloom')
-bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
-bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
+// // Bloom Pass
+// const bloomPass = bloom(renderPipeline.outputNode)
+// bloomPass.threshold.value = 0.25
+// renderPipeline.outputNode = renderPipeline.outputNode.add(bloomPass)
+// const bloomUi = postProcessingGui.addFolder('Bloom')
+// bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
+// bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
 
-// Chromatic Aberration Pass
-const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, uniform(0), vec2(0.5), uniform(1))
-renderPipeline.outputNode = chromaticAbberationPass
-const chromUi = postProcessingGui.addFolder('Chromatic Aberration')
-chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
-chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
+// // Chromatic Aberration Pass
+// const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, uniform(0), vec2(0.5), uniform(1))
+// renderPipeline.outputNode = chromaticAbberationPass
+// const chromUi = postProcessingGui.addFolder('Chromatic Aberration')
+// chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
+// chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
 
 // Sobel Pass
-const edgeThreshold = uniform(0.2)
-const edgeOpacity = uniform(1.0)
 const sobelPass = sobel(pixelPass.getTextureNode('normal'))
-    .remapClamp(edgeThreshold, 1, 0, 1)
-    .mul(edgeOpacity)
+    .remapClamp(0.2, 1, 0, 1)
 renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
-const sobelUi = postProcessingGui.addFolder('Sobel')
-sobelUi.add(edgeThreshold, 'value', 0, 1, 0.01).name('edgeThreshold')
-sobelUi.add(edgeOpacity, 'value', 0, 1, 0.01).name('opacity')
+
+// Drunk Effect
+const drunkTexture = convertToTexture(renderPipeline.outputNode)
+renderPipeline.outputNode = texture(drunkTexture, uv()).mul(color('aquamarine'))
 
 
 // Color Tranformation Pass
