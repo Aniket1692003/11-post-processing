@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4, color, convertToTexture, texture, renderOutput } from 'three/tsl'
+import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4, color, convertToTexture, texture, renderOutput, time } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
@@ -253,14 +253,20 @@ pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 // chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
 // chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
 
-// Sobel Pass
-const sobelPass = sobel(pixelPass.getTextureNode('normal'))
-    .remapClamp(0.2, 1, 0, 1)
-renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
+// // Sobel Pass
+// const sobelPass = sobel(pixelPass.getTextureNode('normal'))
+//     .remapClamp(0.2, 1, 0, 1)
+// renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
 
-// Drunk Effect
-const drunkTexture = convertToTexture(renderPipeline.outputNode)
-renderPipeline.outputNode = texture(drunkTexture, uv()).mul(color('aquamarine'))
+// // Drunk Effect
+// const drunkTexture = convertToTexture(renderPipeline.outputNode)
+// const waveUv = vec2(
+//     uv().x,
+//     uv().y.add(
+//         uv().x.add(time.mul(0.2)).mul(7).sin().mul(0.1)
+//     )
+// )
+// renderPipeline.outputNode = texture(drunkTexture, waveUv).mul(color('aquamarine'))
 
 // Color Tranformation Pass
 renderPipeline.outputNode = renderOutput(renderPipeline.outputNode)
@@ -268,8 +274,6 @@ renderPipeline.outputNode = renderOutput(renderPipeline.outputNode)
 // FXAA Pass
 const fxaaPass = fxaa(renderPipeline.outputNode)
 renderPipeline.outputNode = fxaaPass
-
-
 
 /**
  * Animate
