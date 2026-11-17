@@ -91,9 +91,6 @@ const toneMapping = {
     value: 'Cineon'
 }
 
-renderer.toneMapping = toneMappingList[toneMapping.value]
-renderer.toneMappingExposure = 3
-
 const rendererGui = renderer.inspector.createParameters('Renderer Parameters')
 rendererGui
     .add(toneMapping, 'value', Object.keys(toneMappingList))
@@ -247,7 +244,7 @@ bloomUi.add(bloomPass.threshold, 'value', 0, 2, 0.01).name('threshold')
 bloomUi.add(bloomPass.strength, 'value', 0, 2, 0.01).name('strength')
 
 // Chromatic Aberration Pass
-const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, uniform(2), vec2(0.5), uniform(1))
+const chromaticAbberationPass = chromaticAberration(renderPipeline.outputNode, uniform(0), vec2(0.5), uniform(1))
 renderPipeline.outputNode = chromaticAbberationPass
 const chromUi = postProcessingGui.addFolder('Chromatic Aberration')
 chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale')
@@ -271,6 +268,9 @@ sobelUi.add(edgeOpacity, 'value', 0, 1, 0.01).name('opacity')
 // FXAA Pass
 const fxaaPass = fxaa(renderPipeline.outputNode)
 renderPipeline.outputNode = fxaaPass
+
+renderer.toneMapping = toneMappingList[toneMapping.value]
+renderer.toneMappingExposure = 3
 
 
 /**
