@@ -7,7 +7,8 @@ import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4 } from 'three/t
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
-import { sobel } from 'three/examples/jsm/tsl/display/SobelOperatorNode.js'
+import { sobel } from 'three/addons/tsl/display/SobelOperatorNode.js'
+import { fxaa } from 'three/addons/tsl/display/FXAANode.js'
 
 /**
  * Base
@@ -220,6 +221,7 @@ const postProcessingGui = renderer.inspector.createParameters('Post Processing')
 
 // Post Processing
 const renderPipeline = new THREE.RenderPipeline(renderer)
+renderPipeline.outputColorTransform = false
 /*const scenePass = pass(scene, camera)
 renderPipeline.outputNode = scenePass*/
 
@@ -252,8 +254,23 @@ chromUi.add(chromaticAbberationPass.scaleNode, 'value', 0, 2, 0.01).name('scale'
 chromUi.add(chromaticAbberationPass.strengthNode, 'value', 0, 5, 0.01).name('strength')
 
 // Sobel Pass
-const sobelPass = sobel(pixelPass.getTextureNode('normal')).remapClamp(0.2, 1, 0, 1)
+const edgeThreshold = uniform(0.2)
+const edgeOpacity = uniform(1.0)
+const sobelPass = sobel(pixelPass.getTextureNode('normal'))
+    .remapClamp(edgeThreshold, 1, 0, 1)
+    .mul(edgeOpacity)
 renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
+const sobelUi = postProcessingGui.addFolder('Sobel')
+sobelUi.add(edgeThreshold, 'value', 0, 1, 0.01).name('edgeThreshold')
+sobelUi.add(edgeOpacity, 'value', 0, 1, 0.01).name('opacity')
+
+
+// Color Tranformation Pass
+
+
+// FXAA Pass
+const fxaaPass = fxaa(renderPipeline.outputNode)
+renderPipeline.outputNode = fxaaPass
 
 
 /**
