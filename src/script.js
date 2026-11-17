@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4, color, convertToTexture, texture } from 'three/tsl'
+import { uv, pass, vec2, uniform, output, mrt, normalWorld, vec4, color, convertToTexture, texture, renderOutput } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberrationNode.js'
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
@@ -262,9 +262,8 @@ renderPipeline.outputNode = renderPipeline.outputNode.add(sobelPass)
 const drunkTexture = convertToTexture(renderPipeline.outputNode)
 renderPipeline.outputNode = texture(drunkTexture, uv()).mul(color('aquamarine'))
 
-
 // Color Tranformation Pass
-
+renderPipeline.outputNode = renderOutput(renderPipeline.outputNode)
 
 // FXAA Pass
 const fxaaPass = fxaa(renderPipeline.outputNode)
