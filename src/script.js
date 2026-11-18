@@ -271,7 +271,7 @@ pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 // renderPipeline.outputNode = texture(drunkTexture, waveUv).mul(color('aquamarine'))
 
 // Shatter Pass
-const shatterPass = shatter()
+const shatterPass = shatter(renderPipeline.outputNode)
 renderPipeline.outputNode = shatterPass
 
 // Color Tranformation Pass
