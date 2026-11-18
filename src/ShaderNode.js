@@ -5,12 +5,13 @@ export class ShatterNode extends THREE.Node {
     static get type() {
         return 'ShatterNode'
     }
-    constructor(){
+    constructor(textureNode) {
         super('vec4')
+        this.textureNode = textureNode
     }
     setup() {
-        return vec4(1, 0, 0, 1)
+        return this.textureNode
     }
 }
 
-export const shatter = () => new ShatterNode()
+export const shatter = (textureNode) => new ShatterNode(textureNode)
