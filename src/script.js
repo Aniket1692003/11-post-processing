@@ -9,6 +9,8 @@ import { chromaticAberration } from 'three/addons/tsl/display/ChromaticAberratio
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js'
 import { sobel } from 'three/addons/tsl/display/SobelOperatorNode.js'
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js'
+import { shatter } from './ShaderNode'
+import { OutputPass } from 'three/examples/jsm/Addons.js'
 
 /**
  * Base
@@ -267,6 +269,10 @@ pixelUi.add(pixelPass, 'pixelSize', 1, 30, 1).name('Pixel Size')
 //     )
 // )
 // renderPipeline.outputNode = texture(drunkTexture, waveUv).mul(color('aquamarine'))
+
+// Shatter Pass
+const shatterPass = shatter()
+renderPipeline.outputNode = shatterPass
 
 // Color Tranformation Pass
 renderPipeline.outputNode = renderOutput(renderPipeline.outputNode)
