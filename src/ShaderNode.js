@@ -1,5 +1,6 @@
-import { vec4 } from 'three/tsl'
+import { uv, vec4 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
+import { voronoi } from './voronoi'
 
 export class ShatterNode extends THREE.Node {
     static get type() {
@@ -10,7 +11,10 @@ export class ShatterNode extends THREE.Node {
         this.textureNode = textureNode
     }
     setup() {
-        return this.textureNode
+
+        // Voronoi
+        const voronoiColor = voronoi(uv(), 3, 0)
+        return vec4(voronoiColor.ggg, 1)
     }
 }
 
